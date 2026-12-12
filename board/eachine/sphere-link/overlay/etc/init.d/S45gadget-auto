@@ -12,6 +12,7 @@
 # by hand (or twice) never tears an existing gadget down.
 
 HDMI=/sys/class/drm/card0-HDMI-A-1/status
+MODE=/sys/kernel/debug/usb/fcc00000.usb/mode
 
 start() {
 	st=""
@@ -29,13 +30,15 @@ start() {
 		echo "gadget-auto: gadget already up"
 		return 0
 	fi
-	# wait for the USB device controller to be ready - at boot this init may
-	# run before the UDC driver has probed, and binding the gadget to an
-	# absent UDC fails silently (this is why the gadget did not come up on a
-	# headless reboot)
-	for i in 1 2 3 4 5 6 7 8 9 10; do
-		[ -n "$(ls /sys/class/udc 2>/dev/null)" ] && break
-		sleep 1
+	# The port starts in host mode, and its device controller only exists in
+	# device mode: switch first, then wait for it. (Waiting first always cost
+	# the full 10 s.) Binding the gadget to an absent UDC fails silently.
+	[ -e "$MODE" ] || mount -t debugfs none /sys/kernel/debug 2>/dev/null
+	i=0
+	while [ $i -lt 50 ] && [ -z "$(ls /sys/class/udc 2>/dev/null)" ]; do
+		[ "$(cat "$MODE" 2>/dev/null)" = host ] && echo device > "$MODE"
+		sleep 0.2
+		i=$((i + 1))
 	done
 	echo "gadget-auto: no HDMI -> enabling USB gadget (udc: $(ls /sys/class/udc 2>/dev/null))"
 	/usr/sbin/gadget
