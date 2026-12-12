@@ -4,7 +4,7 @@
 #
 ###############################################################################
 
-MSPOSD_VERSION = d5eac23b808791939e70c27dcc4edcccce3e4772
+MSPOSD_VERSION = 317784f011787e4269710a98cd8b33aee5df1a2a
 # Fork: the moving map on a goggles without DisplayPort from the FC (redraw on
 # attitude, show_on_start, live msposd.ini), pixel OSD and MAVLink work. Builds for Rockchip
 # without X11 straight from the sources below, so no Makefile patch.
